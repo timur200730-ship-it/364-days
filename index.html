@@ -145,6 +145,20 @@ textarea.practice-input{min-height:90px;resize:vertical}
 .emotion-chip.selected{color:#342126!important}
 .body-zone{color:#49332b!important}
 @media(max-width:420px){.who-row{grid-template-columns:27px 40px minmax(0,1fr);gap:6px}.who-row .practice-input{padding:11px 9px}}
+
+/* Точная настройка первого экрана: заголовок остаётся в свободном небе */
+@media (min-width:900px){
+  .hero-content{padding-top:112px}
+  .hero h1{font-size:clamp(54px,5.5vw,70px);max-width:860px}
+  .hero .tagline{font-size:11px;letter-spacing:2.8px;margin-top:10px}
+}
+@media (min-width:900px) and (max-height:820px){
+  .hero-content{padding-top:104px}
+}
+@media (max-width:899px){
+  .hero-content{padding-top:max(104px,calc(env(safe-area-inset-top) + 78px))}
+  .hero .tagline{font-size:8px;letter-spacing:2px;margin-top:7px}
+}
 </style></head>
 <body><main class="shell">
 <header class="top"><div></div><div class="brand"><img src="assets/leti-logo.png" alt="ЛеТи — крылья и звезда"></div><div class="top-actions"><button type="button" class="iconbtn" aria-label="Мой дневник" title="Мой дневник" onclick="showPage('journal')">✎</button><button type="button" class="iconbtn" aria-label="Разделы" title="Истории" onclick="showPage('sections')">☰</button></div></header>
