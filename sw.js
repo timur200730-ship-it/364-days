@@ -1,4 +1,4 @@
-const CACHE='leti-v13-full-days-14-17';
+const CACHE='leti-v14-audio-range-icon-fix';
 const CORE=['./','./index.html','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
@@ -14,6 +14,11 @@ self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return;
   const url=new URL(event.request.url);
   if(url.origin!==location.origin)return;
+  // Native audio players on iOS use HTTP Range requests. Do not send 206 responses to Cache API.
+  if(event.request.headers.has('range')){
+    event.respondWith(fetch(event.request));
+    return;
+  }
   if(event.request.mode==='navigate'||url.pathname.endsWith('/index.html')||url.pathname.endsWith('/')){
     event.respondWith((async()=>{
       try{
@@ -29,7 +34,7 @@ self.addEventListener('fetch',event=>{
     if(cached)return cached;
     try{
       const response=await fetch(event.request);
-      if(response.ok){const cache=await caches.open(CACHE);await cache.put(event.request,response.clone());}
+      if(response.ok&&response.status===200){const cache=await caches.open(CACHE);await cache.put(event.request,response.clone());}
       return response;
     }catch(error){return cached||Response.error();}
   })());
