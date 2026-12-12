@@ -1,5 +1,5 @@
-const CACHE='leti-v14-audio-range-icon-fix';
-const CORE=['./','./index.html','./manifest.webmanifest'];
+const CACHE='leti-v15-audio-pwa-icons';
+const CORE=['./','./index.html','./manifest.webmanifest','./assets/leti-icon-192.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   await cache.addAll(CORE);
@@ -14,8 +14,8 @@ self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return;
   const url=new URL(event.request.url);
   if(url.origin!==location.origin)return;
-  // Native audio players on iOS use HTTP Range requests. Do not send 206 responses to Cache API.
-  if(event.request.headers.has('range')){
+  // Keep audio requests out of the service-worker cache on iOS and Android.
+  if(url.pathname.includes('/assets/music/')||event.request.headers.has('range')){
     event.respondWith(fetch(event.request));
     return;
   }

@@ -11,10 +11,10 @@
   "theme_color": "#21171b",
   "icons": [
     {
-      "src": "assets/leti-app-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "assets/leti-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
