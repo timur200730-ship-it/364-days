@@ -1,1 +1,20 @@
-{"name":"ЛеТи — 364 шага к себе","short_name":"364 шага","description":"Истории Леи и Тима, практики, дневник и музыка проекта ЛеТи","lang":"ru","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#21171b","theme_color":"#21171b","icons":[{"src":"assets/leti-logo.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+  "name": "ЛеТи — 364 шага к себе",
+  "short_name": "364 шага",
+  "description": "Истории Леи и Тима, практики, дневник и музыка проекта ЛеТи",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#21171b",
+  "theme_color": "#21171b",
+  "icons": [
+    {
+      "src": "assets/leti-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
