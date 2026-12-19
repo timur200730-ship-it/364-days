@@ -441,5 +441,56 @@ Object.assign(window,{showPage,openChapter,backToChapter,goHome,openStory,openDa
   savePracticeField,savePractice,completeDay,saveNote,renderNotes,renderSections,
   renderPractices,renderCalendar,updateProgress});
 
-renderSections();renderPractices();updateProgress();renderNotes();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js?v=13').catch(()=>{});
+renderSections();renderPractices();updateProgress();renderNotes();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const hadController = !!navigator.serviceWorker.controller;
+  let registrationRef = null;
+  let reloadPending = false;
+  const hasUnsubmittedNote = () => {
+    const title = document.getElementById('noteTitle');
+    const body = document.getElementById('noteBody');
+    return !!((title && title.value.trim()) || (body && body.value.trim()));
+  };
+  const reloadAfterUpdate = () => {
+    if (hasUnsubmittedNote()) {
+      reloadPending = true;
+      window.__letiPendingUpdate = true;
+      if (typeof toast === 'function') toast('Новая версия готова. Сначала сохрани запись в дневнике ♡');
+      return;
+    }
+    window.location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || window.__letiReloading) return;
+    window.__letiReloading = true;
+    reloadAfterUpdate();
+  });
+  const checkForAppUpdate = () => {
+    if (registrationRef && navigator.onLine) registrationRef.update().catch(() => {});
+  };
+  navigator.serviceWorker.register('./sw.js?v=16')
+    .then(registration => {
+      registrationRef = registration;
+      checkForAppUpdate();
+      registration.addEventListener('updatefound', () => {
+        const installing = registration.installing;
+        if (!installing) return;
+        installing.addEventListener('statechange', () => {
+          if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+            installing.postMessage({ type: 'SKIP_WAITING' });
+          }
+        });
+      });
+    })
+    .catch(() => {});
+  window.addEventListener('pageshow', checkForAppUpdate);
+  window.addEventListener('focus', checkForAppUpdate);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkForAppUpdate();
+  });
+  window.addEventListener('online', checkForAppUpdate);
+  window.__letiApplyPendingUpdate = () => {
+    if (reloadPending && !hasUnsubmittedNote()) window.location.reload();
+  };
+}
 </script></body></html>
