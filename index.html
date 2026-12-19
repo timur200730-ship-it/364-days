@@ -466,7 +466,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     reloadAfterUpdate();
   });
   const checkForAppUpdate = () => {
-    if (registrationRef && navigator.onLine) registrationRef.update().catch(() => {});
+    if (registrationRef && navigator.onLine && document.visibilityState === 'visible') registrationRef.update().catch(() => {});
   };
   navigator.serviceWorker.register('./sw.js?v=16')
     .then(registration => {
@@ -489,6 +489,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (document.visibilityState === 'visible') checkForAppUpdate();
   });
   window.addEventListener('online', checkForAppUpdate);
+  window.setInterval(checkForAppUpdate, 5 * 60 * 1000);
   window.__letiApplyPendingUpdate = () => {
     if (reloadPending && !hasUnsubmittedNote()) window.location.reload();
   };
