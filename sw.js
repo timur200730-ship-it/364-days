@@ -1,41 +1,70 @@
-const CACHE='leti-v15-audio-pwa-icons';
-const CORE=['./','./index.html','./manifest.webmanifest','./assets/leti-icon-192.png'];
-self.addEventListener('install',event=>event.waitUntil((async()=>{
-  const cache=await caches.open(CACHE);
-  await cache.addAll(CORE);
-  await self.skipWaiting();
-})()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{
-  const keys=await caches.keys();
-  await Promise.all(keys.filter(key=>key.startsWith('leti-')&&key!==CACHE).map(key=>caches.delete(key)));
-  await self.clients.claim();
-})()));
-self.addEventListener('fetch',event=>{
-  if(event.request.method!=='GET')return;
-  const url=new URL(event.request.url);
-  if(url.origin!==location.origin)return;
-  // Keep audio requests out of the service-worker cache on iOS and Android.
-  if(url.pathname.includes('/assets/music/')||event.request.headers.has('range')){
-    event.respondWith(fetch(event.request));
+const CACHE = 'leti-v16-auto-update';
+const CORE = ['./', './index.html', './manifest.webmanifest', './assets/leti-icon-192.png'];
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(CORE);
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter(key => key.startsWith('leti-') && key !== CACHE)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Audio and byte-range requests bypass the service-worker cache.
+  if (url.pathname.includes('/assets/music/') || request.headers.has('range')) {
+    event.respondWith(fetch(request));
     return;
   }
-  if(event.request.mode==='navigate'||url.pathname.endsWith('/index.html')||url.pathname.endsWith('/')){
-    event.respondWith((async()=>{
-      try{
-        const fresh=await fetch(event.request,{cache:'no-store'});
-        if(fresh.ok){const cache=await caches.open(CACHE);await cache.put('./index.html',fresh.clone());}
-        return fresh;
-      }catch(error){return (await caches.match('./index.html'))||Response.error();}
+
+  // Always ask the server for the newest app shell; use the cache only offline.
+  if (request.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/')) {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request, { cache: 'no-store' });
+        if (response && response.ok) {
+          const cache = await caches.open(CACHE);
+          await cache.put('./index.html', response.clone());
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (error) {
+        return (await caches.match(request)) || (await caches.match('./index.html')) || Response.error();
+      }
     })());
     return;
   }
-  event.respondWith((async()=>{
-    const cached=await caches.match(event.request);
-    if(cached)return cached;
-    try{
-      const response=await fetch(event.request);
-      if(response.ok&&response.status===200){const cache=await caches.open(CACHE);await cache.put(event.request,response.clone());}
+
+  // Network-first for stable filenames too, so replaced images and content refresh.
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(request, { cache: 'no-store' });
+      if (response && response.ok && response.status === 200) {
+        const cache = await caches.open(CACHE);
+        await cache.put(request, response.clone());
+      }
       return response;
-    }catch(error){return cached||Response.error();}
+    } catch (error) {
+      return (await caches.match(request)) || Response.error();
+    }
   })());
 });
