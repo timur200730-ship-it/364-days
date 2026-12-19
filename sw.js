@@ -1,4 +1,4 @@
-const CACHE = 'leti-v16-auto-update';
+const CACHE = 'leti-v17-update-test';
 const CORE = ['./', './index.html', './manifest.webmanifest', './assets/leti-icon-192.png'];
 
 self.addEventListener('install', event => {
